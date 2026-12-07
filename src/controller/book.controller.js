@@ -38,62 +38,144 @@ const getBooks = async (req, res) => {
   // });
 };
 
-const getBookById = async (req, res) => {
-  const book = books.find((item) => item.id == req.params.id);
+// const book = books.find((item) => item.id == req.params.id);
 
-  if (book) {
-    res.status(200).json({
-      message: "Book fetched successfully",
-      data: book,
-    });
-  } else {
-    res.status(404).json({
-      message: "Book not found",
+// if (book) {
+//   res.status(200).json({
+//     message: "Book fetched successfully",
+//     data: book,
+//   });
+// } else {
+//   res.status(404).json({
+//     message: "Book not found",
+//   });
+// }
+
+const getBookById = async (req, res) => {
+  try {
+    const bookId = req.params.id;
+    const book = await Book.findById(bookId);
+
+    if (!book) {
+      res.status(400).json({
+        message: "Book with id not found",
+      });
+    } else {
+      res.status(200).json({
+        message: "Book fetched successfully",
+        data: book,
+      });
+    }
+  } catch (error) {
+    res.status(500).json({
+      message: "Something went wrong, please try again",
     });
   }
 };
+
+// const newBook = {
+//     id: Math.floor(Math.random() * 1000),
+//     title: req.body.title,
+//   };
+
+//   books.push(newBook);
+
+//   res.status(201).json({
+//     message: "Book created successfully",
+//     data: newBook,
+//   });
 
 const createBook = async (req, res) => {
-  const newBook = {
-    id: Math.floor(Math.random() * 1000),
-    title: req.body.title,
-  };
+  try {
+    const title = req.body.title;
+    const author = req.body.author;
+    const year = req.body.year;
 
-  books.push(newBook);
-
-  res.status(201).json({
-    message: "Book created successfully",
-    data: newBook,
-  });
-};
-
-const updateBook = async (req, res) => {
-  const findBook = books.find((item) => item.id === Number(req.params.id));
-
-  if (findBook) {
-    findBook.title = req.body.title || findBook.title;
-
-    res.status(200).json({
-      message: "Book updated successfully",
-      data: findBook,
+    const book = await Book.create({
+      title: title,
+      author: author,
+      year: year,
     });
-  } else {
-    res.status(404).json({
-      message: "Book not found",
+
+    res.status(201).json({
+      message: "Book created successfully",
+      data: book,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Something went wrong, please try again",
     });
   }
 };
 
+// const findBook = books.find((item) => item.id === Number(req.params.id));
+
+// if (findBook) {
+//   findBook.title = req.body.title || findBook.title;
+
+//   res.status(200).json({
+//     message: "Book updated successfully",
+//     data: findBook,
+//   });
+// } else {
+//   res.status(404).json({
+//     message: "Book not found",
+//   });
+// }
+
+const updateBook = async (req, res) => {
+  try {
+    const bookId = req.params.Id;
+    const title = req.body.title;
+    const year = req.body.year;
+
+    const book = await Book.findByIdAndUpdate(
+      bookId,
+      {
+        title: title,
+        year: year,
+      },
+      { new: true },
+    );
+
+    res(200).json({
+      message: "Book updated successfully",
+      data: book,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: "Something went wrong, please try again",
+    });
+  }
+};
+
+// const findBook = books.find((item) => item.id === Number(req.params.id));
+
+//   if (findBook) {
+//     const deleteBook = books.splice(findBook, 1);
+
+//     res.status(204);
+//   } else {
+//     res.status(404).json({
+//       message: "Book not found",
+//     });
+//   }
+
 const deleteBook = async (req, res) => {
-  const findBook = books.find((item) => item.id === Number(req.params.id));
+  try {
+    const bookId = req.params.id;
+    const book = await Book.findByIdAndDelete(bookId);
 
-  if (findBook) {
-    const deleteBook = books.splice(findBook, 1);
-
-    res.status(204);
-  } else {
-    res.status(404).json({
-      message: "Book not found",
+    if (!book) {
+      res.status(404).json({
+        message: "Book not found",
+      });
+    } else {
+      res.status(204);
+    }
+  } catch (error) {
+    res.status(500).json({
+      message: "Something went wrong, please try again",
     });
   }
 };
