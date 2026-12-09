@@ -1,4 +1,6 @@
 import Book from "../models/book.model.js";
+import uploadToCloudinary from "../helpers/cloudinary.helper.js";
+import fs from "fs";
 
 // let books = [
 //   { id: 1, tittle: "Book 1" },
@@ -87,14 +89,19 @@ const getBookById = async (req, res) => {
 
 const createBook = async (req, res) => {
   try {
-    const title = req.body.title;
-    const author = req.body.author;
-    const year = req.body.year;
+    const { title, author, year } = req.body;
+    let cover_page = { url: "", publicId: "" };
+    if (req.file) {
+      const { url, publicId } = await uploadToCloudinary(req.file.path);
+      cover_page = { url, publicId };
+      fs.unlinkSync(req.file.path);
+    }
 
     const book = await Book.create({
       title: title,
       author: author,
       year: year,
+      cover_page: cover_page,
     });
 
     res.status(201).json({
@@ -102,6 +109,7 @@ const createBook = async (req, res) => {
       data: book,
     });
   } catch (error) {
+    console.error(error);
     res.status(500).json({
       message: "Something went wrong, please try again",
     });
