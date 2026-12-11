@@ -7,7 +7,7 @@ const router = express.Router();
 router.post("", upload.single("cover_page"), bookController.createBook);
 router.get("/:id", bookController.getBookById);
 router.get("", bookController.getBooks);
-router.put("/:id", bookController.updateBook);
+router.put("/:id", upload.single("cover_page"), bookController.updateBook);
 router.delete("/:id", bookController.deleteBook);
 
 export default router;
