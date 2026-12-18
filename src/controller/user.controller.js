@@ -117,6 +117,84 @@ const loginUser = async (req, res) => {
   }
 };
 
-const logoutUser = async (req, res) => {};
+const logoutUser = async (req, res) => {
+  try {
+    const token = req.cookies?.token;
 
-export { registerUser, loginUser };
+    if (!token) {
+      return res.status(401).json({
+        message: "Unauthourised: token not provided",
+      });
+    }
+
+    const user = req.user;
+    const findUser = await User.findById(user.user_id);
+
+    if (!user && !findUser) {
+      return res.status(401).json({
+        message: "Unrecognised user",
+      });
+    }
+
+    res
+      .clearCookie("token", {
+        httpOnly: true,
+        secure: config.NODE_ENV === "production",
+        path: "/",
+      })
+      .status(204)
+      .json({
+        message: "Logout successful",
+      });
+  } catch (error) {
+    console.error("Logout Error", error.message);
+    res.status(500).json({
+      message: "Something went wrong, please try again.",
+    });
+  }
+};
+
+const changePassword = async (req, res) => {
+  try {
+    const user_id = req.user.user_id;
+
+    const { oldPassword, newPassword } = req.body;
+
+    if (!oldPassword && !newPassword) {
+      return res.status(400).json({
+        message: "Missing required fields: oldPassword and newPassword",
+      });
+    }
+
+    const user = await User.findById(user_id);
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    const comparePassword = await bcrypt.compare(oldPassword, user.password);
+    if (!comparePassword) {
+      return res.status(400).json({
+        message: "Incorrect password",
+      });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const newhashedPassword = await bcrypt.hash(newPassword, salt);
+
+    user.password = newhashedPassword;
+    await user.save();
+
+    res.status(200).json({
+      message: "Password changed successfully",
+    });
+  } catch (error) {
+    console.error("Change Password Error", error.message);
+    res.status(500).json({
+      message: "Something went wrong, please try again.",
+    });
+  }
+};
+
+export { registerUser, loginUser, logoutUser, changePassword };
